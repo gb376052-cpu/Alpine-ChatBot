@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ========================================== -->
+    <!-- STEP 1: META TAGS & TITLE CONFIGURATION -->
+    <!-- ========================================== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpine College Smart AI Chatbot</title>
+
+    <!-- ========================================== -->
+    <!-- STEP 2: EXTERNAL SDKS & ICONS INTEGRATION -->
+    <!-- ========================================== -->
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init("n8WuR4Lsk1-9j6_nZ");
+        })();
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- ========================================== -->
+    <!-- STEP 3: CSS STYLING & THEMING VARIABLES -->
+    <!-- ========================================== -->
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --container-bg: #ffffff;
+            --header-grad-1: #2563eb;
+            --header-grad-2: #1d4ed8;
+            --chatbox-bg: #f8fafc;
+            --bot-msg-bg: #e2e8f0;
+            --bot-msg-color: #1e293b;
+            --user-msg-bg: #2563eb;
+            --user-msg-color: #ffffff;
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --text-color: #1e293b;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #090d16;
+            --container-bg: #111827;
+            --header-grad-1: #1e3a8a;
+            --header-grad-2: #172554;
+            --chatbox-bg: #0b0f19;
+            --bot-msg-bg: #1f2937;
+            --bot-msg-color: #f3f4f6;
+            --user-msg-bg: #3b82f6;
+            --user-msg-color: #ffffff;
+            --input-bg: #1f2937;
+            --input-border: #374151;
+            --text-color: #f3f4f6;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background 0.3s ease;
+        }
+        
+        /* Registration Modal Styles */
+        #authModal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+        .modal-content {
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            color: var(--text-color);
+            border: 1px solid var(--input-border);
+        }
+        .modal-content h2 {
+            margin-top: 0;
+            color: #2563eb;
+            text-align: center;
+            font-size: 24px;
+        }
+        .modal-content p {
+            font-size: 13px;
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2563eb;
+        }
+        .submit-btn {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .submit-btn:hover { background: #1d4ed8; }
+        .submit-btn:active { transform: scale(0.98); }
+
+        /* Chat Container Layout Styles */
+        .chat-container {
+            width: 100%;
+            max-width: 460px;
+            height: 92vh;
+            max-height: 700px;
+            background: var(--container-bg);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--input-border);
+            transition: background 0.3s ease;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, var(--header-grad-1), var(--header-grad-2));
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-title .avatar {
+            width: 38px;
+            height: 38px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .header-title h3 { margin: 0; font-size: 16px; font-weight: 700; }
+        .header-title span { font-size: 11px; opacity: 0.9; }
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .theme-toggle, .logout-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .theme-toggle:hover, .logout-btn:hover { background: rgba(255,255,255,0.3); }
+
+        /* Chat Box & Messages Styles */
+        .chat-box {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--chatbox-bg);
+            scroll-behavior: smooth;
+        }
+        .message {
+            padding: 12px 16px;
+            border-radius: 14px;
+            max-width: 82%;
+            line-height: 1.5;
+            font-size: 14px;
+            word-wrap: break-word;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user-message {
+            background: var(--user-msg-bg);
+            color: var(--user-msg-color);
+            align-self: flex-end;
+            border-bottom-right-radius: 3px;
+        }
+        .bot-message {
+            background: var(--bot-msg-bg);
+            color: var(--bot-msg-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 3px;
+        }
+
+        /* Chat Input Area Styles */
+        .chat-input-area {
+            padding: 14px;
+            background: var(--container-bg);
+            border-top: 1px solid var(--input-border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+        .chat-input-area button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .chat-input-area button:hover { background: #1d4ed8; }
+
+        /* Suggestion Chips & Typing Indicators */
+        .suggestion-chip {
+            background: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
+            border: 1px solid #2563eb;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .suggestion-chip:hover { background: #2563eb; color: white; }
+        .typing-indicator { display: flex; gap: 5px; padding: 6px 2px; align-items: center; }
+        .typing-indicator span {
+            width: 7px; height: 7px; background: #94a3b8; border-radius: 50%;
+            animation: bounce 1.2s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+        .starter-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+        .starter-btn {
+            background: var(--container-bg); color: #2563eb; border: 1px solid #2563eb;
+            padding: 8px 14px; border-radius: 20px; font-size: 12px; cursor: pointer;
+            font-weight: 600; transition: all 0.2s;
+        }
+        .starter-btn:hover { background: #2563eb; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- STEP 4: REGISTRATION MODAL COMPONENT -->
+    <!-- ========================================== -->
+    <div id="authModal">
+        <div class="modal-content">
+            <h2>Alpine Admissions 🎓</h2>
+            <p>Please enter your details so our AI counselor can assist you better.</p>
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="regName" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label>Phone / WhatsApp Number *</label>
+                <input type="tel" id="regPhone" placeholder="Enter 10-digit mobile number" required>
+            </div>
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="regEmail" placeholder="name@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Interested Course</label>
+                <select id="regCourse">
+                    <option value="BCA">BCA (Computer Applications)</option>
+                    <option value="BBA">BBA / BBA Aviation</option>
+                    <option value="AME">AME (Aircraft Maintenance Engineering)</option>
+                    <option value="B.Tech">B.Tech (Engineering)</option>
+                    <option value="Pharmacy">Pharmacy (B.Pharm / D.Pharm)</option>
+                </select>
+            </div>
+            <button class="submit-btn" onclick="submitRegistration()">Start Chat 🚀</button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- STEP 5: CHAT HEADER & ACTION CONTROLS -->
+    <!-- ========================================== -->
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="header-title">
+                <div class="avatar">🎓</div>
+                <div>
+                    <h3>Alpine AI Assistant</h3>
+                    <span>Online • Admission Counselor</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+                <button class="logout-btn" onclick="handleLogout()" title="Logout"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- STEP 6: CHAT MESSAGES CONTAINER -->
+        <!-- ========================================== -->
+        <div class="chat-box" id="chatBox">
+            <!-- Dynamic Messages Display Here -->
+        </div>
+
+        <!-- ========================================== -->
+        <!-- STEP 7: CHAT INPUT & SUBMISSION CONTROLS -->
+        <!-- ========================================== -->
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Yahan apna sawal likhein (e.g., fees, placement)..." onkeypress="checkEnter(event)">
+            <button onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- STEP 8: SESSION INITIALIZATION & AUTH LOGIC -->
+    <!-- ========================================== -->
+    <script>
+        let currentUser = {};
+        let currentSessionCourse = "BCA"; // Phase tracker for active course state
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem("alpine_token");
+            const savedName = localStorage.getItem("alpine_name");
+            const savedCourse = localStorage.getItem("alpine_course");
+
+            if (token && savedName && savedCourse) {
+                currentUser = { name: savedName, course: savedCourse };
+                currentSessionCourse = savedCourse; // Initialize session state
+                document.getElementById("authModal").style.display = "none";
+                loadWelcomeScreen(savedName, savedCourse);
+            }
+        });
+
+        async function submitRegistration() {
+            const name = document.getElementById("regName").value.trim();
+            const phone = document.getElementById("regPhone").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const course = document.getElementById("regCourse").value;
+
+            if (!name || !phone || !email) {
+                alert("Kripya sabhi mandatory fields (Name, Phone, Email) bhariye.");
+                return;
+            }
+
+            currentUser = { name, phone, email, course };
+            currentSessionCourse = course;
+
+            // EmailJS Notification
+            const templateParams = { name: name, email: email, title: course, message: `Phone: ${phone} | Course: ${course}` };
+            emailjs.send("service_8qygxwu", "template_52km75", templateParams).catch(err => console.warn(err));
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(currentUser)
+                });
+                const data = await response.json();
+                if (data.status === "success") {
+                    localStorage.setItem("alpine_token", data.token);
+                }
+            } catch (err) {
+                console.warn("Backend login sync skipped.");
+            }
+
+            localStorage.setItem("alpine_name", name);
+            localStorage.setItem("alpine_course", course);
+            document.getElementById("authModal").style.display = "none";
+            loadWelcomeScreen(name, course);
+        }
+
+        // ========================================== -->
+        <!-- STEP 9: UI PREFERENCES & WELCOME SCREEN   -->
+      // ========================================== -->
+        // STEP 9: UI PREFERENCES & WELCOME SCREEN   -->
+        // ========================================== -->
+        function loadWelcomeScreen(name, course) {
+            const chatBox = document.getElementById("chatBox");
+            chatBox.innerHTML = `
+                <div class="message bot-message">
+                    Hello <b>${name}</b>! Welcome to Alpine Group of Institutes. Main aapka AI Admission Assistant hoon. Aapne <b>${course}</b> course me interest dikhaya hai!<br><br>
+                    🔗 Aap hamari official website visit karne ke liye yahan click karein: 
+                    <a href="https://alpinecollege.edu.in" target="_blank" style="color: #2563eb; font-weight: bold; text-decoration: underline;">Alpine Official Website</a><br><br>
+                    (नमस्ते ${name}! आप Alpine College के बारे में हिंदी या English में पूछ सकते हैं।)
+                    <div class="starter-buttons">
+                        <div class="starter-btn" onclick="askSuggested('Fees kitni hai?')">💰 Fees kitni hai?</div>
+                        <div class="starter-btn" onclick="askSuggested('Placement record kaisa hai?')">🚀 Placement</div>
+                        <div class="starter-btn" onclick="askSuggested('College kahan hai?')">📍 Location</div>
+                        <div class="starter-btn" onclick="askSuggested('Hostel facility available hai?')">🏢 Hostel</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.reload();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById("themeToggle");
+            if (html.getAttribute("data-theme") === "dark") {
+                html.removeAttribute("data-theme");
+                btn.textContent = "🌙";
+            } else {
+                html.setAttribute("data-theme", "dark");
+                btn.textContent = "☀️";
+            }
+        }
+
+        // ========================================== -->
+        <!-- STEP 10: DYNAMIC MESSAGING & STATE SYNC  -->
+        <!-- (Belongs to Phase 4 State Management)     -->
+        <!-- ========================================== -->
+        function sendMessage() {
+            const inputField = document.getElementById("userInput");
+            const question = inputField.value.trim();
+            if (!question) return;
+            inputField.value = "";
+            handleUserMessage(question);
+        }
+
+        async function handleUserMessage(questionText) {
+            const chatBox = document.getElementById("chatBox");
+
+            chatBox.innerHTML += `<div class="message user-message">${questionText}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const loadingId = "loading-" + Date.now();
+            chatBox.innerHTML += `<div id="${loadingId}" class="message bot-message"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        question: questionText, 
+                        selected_course: currentSessionCourse // Bhej rahe hain ki abhi kaunsa course active hai
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById(loadingId).remove();
+                
+                // Yahan state update ho rahi hai (Detected course override)
+                if (data.detected_course) {
+                    currentSessionCourse = data.detected_course;
+                }
+                
+                // Render Bot Reply
+                let suggestionText = data.recommendation ? data.recommendation.replace("💡 Suggested: ", "") : "";
+                let botHTML = `<div class="message bot-message">
+                    ${data.answer.replace(/\n/g, '<br>')}
+                    ${suggestionText ? `<br><div class="suggestion-chip" onclick="askSuggested('${suggestionText.replace(/'/g, "\\'")}')">💡 ${suggestionText}</div>` : ""}
+                </div>`;
+
+                chatBox.innerHTML += botHTML;
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                chatBox.innerHTML += `<div class="message bot-message">Maaf kijiye, server connection me samasya aa rahi hai. Kripya dobara koshish karein.</div>`;
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function askSuggested(text) {
+            document.getElementById("userInput").value = text;
+            sendMessage();
+        }
+
+        function checkEnter(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
