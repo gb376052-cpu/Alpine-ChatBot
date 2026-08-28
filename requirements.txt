@@ -1,0 +1,8 @@
+langchain
+langchain-community
+sentence-transformers
+faiss-cpu
+fastapi
+uvicorn
+pydantic
+pyjwt
