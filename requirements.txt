@@ -1,8 +1,7 @@
-langchain
-langchain-community
-sentence-transformers
-faiss-cpu
 fastapi
 uvicorn
+google-generativeai
+openai
+sentence-transformers
+faiss-cpu
 pydantic
-pyjwt
