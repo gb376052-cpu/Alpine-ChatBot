@@ -1,7 +1,7 @@
 fastapi
 uvicorn
+PyJWT
 google-generativeai
 openai
 sentence-transformers
 faiss-cpu
-pydantic
