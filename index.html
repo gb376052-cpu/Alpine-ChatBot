@@ -410,7 +410,7 @@
 
             // EmailJS Notification
             const templateParams = { name: name, email: email, title: course, message: `Phone: ${phone} | Course: ${course}` };
-            emailjs.send("service_8qygxwu", "template_52km75", templateParams).catch(err => console.warn(err));
+            emailjs.send("service_8qygxwu", "template_52km75q", templateParams).catch(err => console.warn(err));
 
             try {
                 const response = await fetch("http://127.0.0.1:8000/login", {
