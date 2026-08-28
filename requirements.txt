@@ -5,3 +5,5 @@ google-generativeai
 openai
 sentence-transformers
 faiss-cpu
+langchain
+langchain-community
