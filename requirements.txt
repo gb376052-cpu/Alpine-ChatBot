@@ -1,9 +1,10 @@
 fastapi
 uvicorn
 PyJWT
-google-generativeai
 openai
-sentence-transformers
-faiss-cpu
+google-generativeai
 langchain
 langchain-community
+sentence-transformers
+faiss-cpu
+pydantic
