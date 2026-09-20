@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, EmailStr
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-from openai import OpenAI
+# from openai import OpenAI
 
 # 1. Logging Setup with Enterprise Format
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s (Line %(lineno)d): %(message)s")
